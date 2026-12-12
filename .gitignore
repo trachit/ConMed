@@ -4,6 +4,7 @@ __pycache__/
 *.env
 .venv/
 venv/
+.vercel/
 .ipynb_checkpoints/
 frontend/node_modules/
 frontend/dist/
