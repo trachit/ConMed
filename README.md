@@ -35,9 +35,9 @@ npm install
 npm run dev
 ```
 
-Create `frontend/.env.local` with `VITE_USE_MOCKS=false` to use the API instead
-of the default local demo. The Vite development server proxies `/api` to
-`http://127.0.0.1:8000`.
+The frontend uses the API by default. To explicitly switch to local sample
+responses, set `VITE_USE_MOCKS=true` in `frontend/.env.local`. The Vite
+development server proxies `/api` to `http://127.0.0.1:8000`.
 
 The frontend sends the question, selected response language, and country (for
 emergency-number guidance); it does not send locally stored conditions,
@@ -57,9 +57,10 @@ npx vercel dev
 ```
 
 Configure `GEMINI_API_KEY` as a server-side environment variable for the `app`
-service, and set `VITE_USE_MOCKS=false` for the `frontend` service so its
-production bundle calls the API. Do not expose the Google key as a frontend
-variable. Google API quotas, billing, and service availability apply.
+service. Keep `VITE_USE_MOCKS` unset or set to `false` for the `frontend`
+service so its production bundle calls the API. Do not expose the Google key
+as a frontend variable. Google API quotas, billing, and service availability
+apply.
 
 The API redacts common direct identifiers before sending question text to
 Gemini, but this is not a substitute for avoiding sensitive identifying details.

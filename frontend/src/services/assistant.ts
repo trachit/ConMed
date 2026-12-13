@@ -2,7 +2,7 @@ import type { AssistantMode, AssistantReply, Profile } from "../types";
 import { requestAssistant } from "./api/client";
 import { createDemoReply } from "./mock/assistant";
 
-export const isMockMode = import.meta.env.VITE_USE_MOCKS !== "false";
+export const isMockMode = import.meta.env.VITE_USE_MOCKS === "true";
 
 export async function getAssistantReply(
   prompt: string,

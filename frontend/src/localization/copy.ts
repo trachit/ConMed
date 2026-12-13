@@ -78,7 +78,7 @@ const en = {
   edit: "Edit",
   delete: "Delete",
   today: "Today",
-  demoOnly: "Replies are sample text in English; no AI service is connected by default.",
+  demoOnly: "Demo replies are sample text only; no AI service is connected in demo mode.",
   ageChild: "Child (0–12)",
   ageTeen: "Teen (13–17)",
   ageYoung: "Young adult (18–25)",
