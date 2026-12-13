@@ -113,7 +113,7 @@ export default function AssistantWorkspace({
         </div>
         <div className="rail-note">
           <span className="rail-note-mark">i</span>
-          <p>{text(profile.language, "demoOnly")}</p>
+          <p>{text(profile.language, demoMode ? "demoOnly" : "apiModeNote")}</p>
         </div>
       </aside>
 
@@ -220,7 +220,7 @@ export default function AssistantWorkspace({
             </button>
           </div>
           <div className="composer-footer">
-            <span>{text(profile.language, "composerNote")}</span>
+            <span>{text(profile.language, demoMode ? "composerNote" : "apiModeNote")}</span>
             <span>Enter ↵ · Shift + Enter for a new line</span>
           </div>
         </div>

@@ -1,9 +1,33 @@
 # conMED
 
-conMED is a medical-literacy assistant prototype. Its React frontend currently
-uses a clearly labeled local demo service; it does not provide medical advice.
+conMED is a medical-literacy assistant prototype for health education. It is
+not a diagnostic, treatment, or emergency service.
+
+## Run the backend
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Set `GEMINI_API_KEY` in `.env` using a key from Google AI Studio. The key stays
+on the server; never put it in a `VITE_*` variable or commit it. The API uses
+Gemini (`GEMINI_MODEL`, default `gemini-3.8-flash`) for general health education,
+symptom literacy, terminology, and treatment explanations. Set
+`CONMED_PROVIDER=offline` or `CONMED_OFFLINE_MODE=1` to exercise deterministic
+offline responses without a Google key.
+
+Start the API:
+
+```sh
+uvicorn main:app --reload
+```
 
 ## Run the frontend
+
+In another terminal:
 
 ```sh
 cd frontend
@@ -11,16 +35,15 @@ npm install
 npm run dev
 ```
 
-Run the API separately in another terminal:
+Create `frontend/.env.local` with `VITE_USE_MOCKS=false` to use the API instead
+of the default local demo. The Vite development server proxies `/api` to
+`http://127.0.0.1:8000`.
 
-```sh
-uvicorn main:app --reload
-```
-
-The Vite development server proxies `/api` to `http://127.0.0.1:8000`. Set
-`VITE_API_BASE_URL` to use a different local backend. The frontend defaults to
-local demo responses; `VITE_USE_MOCKS=false` switches it to the implemented
-FastAPI routes.
+The frontend sends the question, selected response language, and country (for
+emergency-number guidance); it does not send locally stored conditions,
+medications, or other profile fields. In API mode, question text is sent to
+Google Gemini; avoid entering identifying details. Conversation history stays
+in the browser unless server-side history is explicitly opted into.
 
 ## Deploy on Vercel
 
@@ -33,7 +56,19 @@ paths, so no client-side service URL or runtime binding is needed.
 npx vercel dev
 ```
 
-The Vercel Python service currently declares only its FastAPI startup
-dependencies. The MedGemma runtime (`torch`/`transformers`) is loaded on the
-first API request but is not included in `requirements.txt`; deployable model
-inference needs a separate hosting/runtime decision.
+Configure `GEMINI_API_KEY` as a server-side environment variable for the `app`
+service, and set `VITE_USE_MOCKS=false` for the `frontend` service so its
+production bundle calls the API. Do not expose the Google key as a frontend
+variable. Google API quotas, billing, and service availability apply.
+
+The API redacts common direct identifiers before sending question text to
+Gemini, but this is not a substitute for avoiding sensitive identifying details.
+conMED provides educational information only and cannot diagnose or recommend
+changes to treatment. Emergency warning phrases are checked before model calls;
+if there may be an emergency, contact local emergency services immediately.
+
+Run backend tests with:
+
+```sh
+python -m unittest discover -s tests
+```

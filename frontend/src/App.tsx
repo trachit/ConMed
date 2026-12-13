@@ -218,7 +218,7 @@ export default function App() {
     setRequestError(null);
 
     try {
-      const reply = await getAssistantReply(clean, mode, profile.language);
+      const reply = await getAssistantReply(clean, mode, profile);
       const assistantMessage: Message = {
         id: makeId(),
         role: "assistant",
