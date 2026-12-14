@@ -10,6 +10,7 @@ import Sidebar from "./components/Sidebar";
 import Welcome from "./components/Welcome";
 import { languageNames, text } from "./localization/copy";
 import { getAssistantReply, isMockMode } from "./services/assistant";
+import { checkApiHealth, type ApiConnectionStatus } from "./services/api/client";
 import { readStorage, writeStorage } from "./services/storage";
 import type { AssistantMode, Conversation, Language, Message, Page, Profile } from "./types";
 import { EMPTY_PROFILE } from "./types";
@@ -132,6 +133,7 @@ export default function App() {
   const [pendingConversationId, setPendingConversationId] = useState<string | null>(null);
   const [requestError, setRequestError] = useState<{ id: string; message: string } | null>(null);
   const [storageError, setStorageError] = useState(false);
+  const [apiStatus, setApiStatus] = useState<ApiConnectionStatus | "checking">("checking");
 
   const activeConversation = useMemo(
     () => conversations.find((conversation) => conversation.id === activeConversationId) ?? null,
@@ -143,6 +145,24 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = profile.language;
   }, [profile.language]);
+
+  useEffect(() => {
+    if (isMockMode || !setupComplete) return;
+
+    let active = true;
+    let interval: number;
+    const refreshStatus = async () => {
+      const status = await checkApiHealth();
+      if (active) setApiStatus(status);
+    };
+
+    void refreshStatus();
+    interval = window.setInterval(() => void refreshStatus(), 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, [setupComplete]);
 
   useEffect(() => {
     try {
@@ -305,6 +325,7 @@ export default function App() {
         activePage={page}
         profile={profile}
         demoMode={isMockMode}
+        apiStatus={apiStatus}
         onNavigate={setPage}
         onNewConversation={createConversation}
       />

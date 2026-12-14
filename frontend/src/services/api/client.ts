@@ -12,13 +12,53 @@ interface BackendResponse {
   urgent?: boolean;
 }
 
+export type ApiConnectionStatus =
+  | "connected"
+  | "provider-unconfigured"
+  | "offline"
+  | "unavailable";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 const TIMEOUT_MS = 60_000;
+const HEALTH_TIMEOUT_MS = 5_000;
 
 export class ApiError extends Error {
   constructor(message: string, readonly status?: number) {
     super(message);
     this.name = "ApiError";
+  }
+}
+
+export async function checkApiHealth(): Promise<ApiConnectionStatus> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/health`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) return "unavailable";
+
+    const data: unknown = await response.json();
+    if (
+      !data ||
+      typeof data !== "object" ||
+      !("status" in data) ||
+      data.status !== "ok" ||
+      !("configured" in data) ||
+      typeof data.configured !== "boolean" ||
+      !("offline_mode" in data) ||
+      typeof data.offline_mode !== "boolean"
+    ) {
+      return "unavailable";
+    }
+
+    if (data.offline_mode) return "offline";
+    return data.configured ? "connected" : "provider-unconfigured";
+  } catch {
+    return "unavailable";
+  } finally {
+    window.clearTimeout(timeout);
   }
 }
 

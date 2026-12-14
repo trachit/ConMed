@@ -3,6 +3,20 @@
 conMED is a medical-literacy assistant prototype for health education. It is
 not a diagnostic, treatment, or emergency service.
 
+## conMED 2.0 research status
+
+The current application uses direct Gemini generation; evidence-grounded RAG,
+reviewed bilingual evaluation data, and research results have not been
+implemented. The pre-implementation repository audit and reference comparison
+are documented in:
+
+- [`REFERENCE_ARCHITECTURE_ANALYSIS.md`](REFERENCE_ARCHITECTURE_ANALYSIS.md)
+- [`THIRD_PARTY_REFERENCES.md`](THIRD_PARTY_REFERENCES.md)
+- [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- [`RESEARCH_METHODOLOGY.md`](RESEARCH_METHODOLOGY.md)
+- [`EXPERIMENT_DESIGN.md`](EXPERIMENT_DESIGN.md)
+- [`PROJECT_ROADMAP.md`](PROJECT_ROADMAP.md)
+
 ## Run the backend
 
 ```sh
