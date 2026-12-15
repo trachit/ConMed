@@ -45,6 +45,10 @@ python main.py
 
 The API is available at http://localhost:8000, with interactive documentation at http://localhost:8000/docs and ReDoc at http://localhost:8000/redoc. Model weights load lazily on the first medical request; the health endpoint reports the model status.
 
+## Deploy the frontend on Vercel
+
+The Vercel configuration builds and serves the React frontend only. The MedGemma backend is not deployed there because its model dependencies exceed Vercel's serverless function bundle limit. To enable API-backed features on the deployed site, host the backend on a suitable machine/service and set `VITE_API_BASE_URL` in the Vercel frontend project's environment variables to that API's `/api` URL, then redeploy. Without that setting, the UI loads, but API-backed features report that the backend is not connected.
+
 ## API overview
 
 | Method | Path | Purpose |

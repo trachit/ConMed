@@ -51,6 +51,12 @@ async function request<T>(
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json', ...init.headers },
       })
+      if (!response.headers.get('content-type')?.includes('application/json')) {
+        throw new ApiError(
+          'The API backend is not connected. Configure VITE_API_BASE_URL to point to a deployed backend.',
+          response.status,
+        )
+      }
       if (!response.ok) {
         const body = await response.json().catch(() => null) as { detail?: string; error?: string } | null
         throw new ApiError(body?.detail ?? body?.error ?? `Request failed (${response.status})`, response.status)
