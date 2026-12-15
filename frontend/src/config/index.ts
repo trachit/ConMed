@@ -20,7 +20,7 @@ export const env = {
 // ========================================
 
 export const apiConfig = {
-  timeout: 30000, // 30 seconds
+  timeout: 240000,
   retryAttempts: 3,
   retryDelay: 1000,
   endpoints: {

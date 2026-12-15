@@ -1,3 +1,10 @@
+---
+title: conMED API
+sdk: docker
+app_port: 7860
+suggested_hardware: t4-small
+---
+
 # conMED
 
 conMED is a local medical information and education app. It pairs a FastAPI backend with a React interface and the MedGemma instruction-tuned model. It is not a diagnostic tool or a substitute for professional medical care.
@@ -45,9 +52,17 @@ python main.py
 
 The API is available at http://localhost:8000, with interactive documentation at http://localhost:8000/docs and ReDoc at http://localhost:8000/redoc. Model weights load lazily on the first medical request; the health endpoint reports the model status.
 
-## Deploy the frontend on Vercel
+## Deploy frontend and backend
 
-The Vercel configuration builds and serves the React frontend only. The MedGemma backend is not deployed there because its model dependencies exceed Vercel's serverless function bundle limit. To enable API-backed features on the deployed site, host the backend on a suitable machine/service and set `VITE_API_BASE_URL` in the Vercel frontend project's environment variables to that API's `/api` URL, then redeploy. Without that setting, the UI loads, but API-backed features report that the backend is not connected.
+Vercel serves the React frontend and a small authenticated API proxy. The MedGemma backend runs in a GPU-enabled Hugging Face Docker Space because its model dependencies exceed Vercel's serverless function bundle limit.
+
+1. Create a Hugging Face Space from this repository, select **Docker**, and choose GPU hardware. `t4-small` is suggested as a starting point for the 4B model; confirm current hardware availability and pricing in Hugging Face before enabling it.
+2. Add these Space secrets in its **Settings**: `HF_TOKEN` (a fresh token with access to the gated MedGemma model) and `CONMED_API_ACCESS_KEY` (generate a unique value with `python -c "import secrets; print(secrets.token_urlsafe(48))"`). Never commit or paste secrets into chat.
+3. Configure the Vercel project environment with `CONMED_BACKEND_URL=https://<space-owner>-<space-name>.hf.space` and the same `CONMED_API_ACCESS_KEY`. The Vercel proxy forwards `/api/*` requests and supplies the secret server-side; the browser never receives it.
+4. Configure persistent Space storage mounted at `/data` if you want SQLite conversation history to survive Space restarts, then set `DATABASE_URL=sqlite:////data/conmed.db` in Space variables. Without persistent storage, treat saved server history as temporary.
+5. Redeploy Vercel. Its existing deployment protection remains enabled. The Space API rejects requests without the proxy key; `/api/health` is intentionally public for health checks.
+
+The local Vercel config has separate frontend and lightweight API-proxy services. If your Vercel project is linked to this repository, Git pushes trigger deployments.
 
 ## API overview
 

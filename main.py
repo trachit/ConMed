@@ -3,6 +3,7 @@ conMED FastAPI Application Entry Point.
 """
 import os
 import logging
+import hmac
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -22,6 +23,8 @@ logger = logging.getLogger(__name__)
 
 # CORS configuration
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+CONMED_API_ACCESS_KEY = os.getenv("CONMED_API_ACCESS_KEY")
+CONMED_REQUIRE_API_KEY = os.getenv("CONMED_REQUIRE_API_KEY", "false").lower() == "true"
 
 
 @asynccontextmanager
@@ -53,6 +56,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def protect_api(request, call_next):
+    if request.url.path.startswith("/api/") and request.url.path != "/api/health" and request.method != "OPTIONS":
+        if not CONMED_API_ACCESS_KEY:
+            if CONMED_REQUIRE_API_KEY:
+                return JSONResponse(
+                    status_code=503,
+                    content={"detail": "API authentication is not configured."},
+                )
+        else:
+            provided = request.headers.get("authorization", "")
+            expected = f"Bearer {CONMED_API_ACCESS_KEY}"
+            if not hmac.compare_digest(provided, expected):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Authentication required."},
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+    return await call_next(request)
+
 
 # Include API routes
 app.include_router(router, prefix="/api")

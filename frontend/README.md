@@ -19,7 +19,7 @@ VITE_API_BASE_URL=http://localhost:8000/api
 
 If using a direct cross-origin URL, add the Vite origin to the backend's `CORS_ORIGINS`.
 
-The Vercel deployment serves this frontend only. To use API-backed features on the deployed site, configure `VITE_API_BASE_URL` in the Vercel project's frontend environment variables with the `/api` URL of a separately hosted backend, then redeploy.
+The Vercel deployment serves this frontend with a small API proxy at `/api`. The proxy forwards requests to the GPU-enabled backend configured by the server-side `CONMED_BACKEND_URL` and `CONMED_API_ACCESS_KEY` environment variables. Do not configure backend credentials as `VITE_*` variables.
 
 ## Build and lint
 

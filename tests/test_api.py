@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+import main as main_module
 from main import app
 from APIs import routes
 from Python.database import Base
@@ -161,3 +162,16 @@ def test_conask_prepends_emergency_notice(monkeypatch):
     )
     assert response.startswith("EMERGENCY: PLEASE SEEK IMMEDIATE MEDICAL ATTENTION")
     assert response.count(conASK.DISCLAIMER_TEXT) == 1
+
+
+def test_api_key_protects_profile_and_conversations(client, monkeypatch):
+    monkeypatch.setattr(main_module, "CONMED_REQUIRE_API_KEY", True)
+    monkeypatch.setattr(main_module, "CONMED_API_ACCESS_KEY", "test-deployment-key")
+
+    assert client.get("/api/health").status_code == 200
+    assert client.get("/api/user/profile").status_code == 401
+    authorized = client.get(
+        "/api/user/profile",
+        headers={"Authorization": "Bearer test-deployment-key"},
+    )
+    assert authorized.status_code == 404

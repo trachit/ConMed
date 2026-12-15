@@ -6,9 +6,21 @@
       "framework": "vite",
       "buildCommand": "npm run build",
       "outputDirectory": "dist"
+    },
+    "api-proxy": {
+      "root": "api-proxy",
+      "framework": "fastapi",
+      "runtime": "python",
+      "entrypoint": "main:app"
     }
   },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api-proxy"
+      }
+    },
     {
       "source": "/(.*)",
       "destination": {
