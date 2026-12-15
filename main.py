@@ -1,36 +1,119 @@
+"""
+conMED FastAPI Application Entry Point.
+"""
 import os
+import logging
+from contextlib import asynccontextmanager
 
-from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
-load_dotenv()
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, JSONResponse
 
 from APIs.routes import router
+from Python.database import init_db
+
+# Configure logging
+logging.basicConfig(
+    level=os.getenv("LOG_LEVEL", "INFO"),
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+# CORS configuration
+CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan handler."""
+    # Startup
+    logger.info("Starting conMED API...")
+    init_db()
+    logger.info("Database initialized")
+    yield
+    # Shutdown
+    logger.info("Shutting down conMED API...")
+
 
 app = FastAPI(
     title="conMED API",
-    description=(
-        "Medical-literacy support for health education and clinical communication. "
-        "It does not diagnose conditions or replace professional medical care."
-    ),
+    description="Medical information assistant API",
     version="1.0.0",
+    lifespan=lifespan,
+    docs_url="/docs",
+    redoc_url="/redoc",
 )
 
-origins = [
-    origin.strip()
-    for origin in os.getenv(
-        "CONMED_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
-    ).split(",")
-    if origin.strip()
-]
-
+# Add CORS middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=False,
-    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type"],
+    allow_origins=CORS_ORIGINS,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
+# Include API routes
 app.include_router(router, prefix="/api")
+
+
+# Global exception handler
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"success": False, "error": "Internal server error"},
+    )
+
+
+# Serve frontend in production (optional)
+# HTML directory doesn't exist, so we skip static file mounting for now
+# If you build the frontend and place it in ./HTML, uncomment:
+# app.mount("/static", StaticFiles(directory="HTML"), name="static")
+
+
+@app.get("/")
+async def root():
+    """Root endpoint - API info."""
+    return {
+        "name": "conMED API",
+        "version": "1.0.0",
+        "description": "Medical information assistant API",
+        "docs": "/docs",
+        "health": "/api/health",
+    }
+
+
+@app.get("/api")
+async def api_root():
+    """API root endpoint."""
+    return {
+        "endpoints": {
+            "health": "/api/health",
+            "ready": "/api/ready",
+            "conDET": "/api/conDET",
+            "conEX": "/api/conEX",
+            "conJARG": "/api/conJARG",
+            "conASK": "/api/conASK",
+            "user_profile": "/api/user/profile",
+            "conversations": "/api/conversations",
+        }
+    }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+    debug = os.getenv("DEBUG", "false").lower() == "true"
+
+    uvicorn.run(
+        "main:app",
+        host=host,
+        port=port,
+        reload=debug,
+        log_level=os.getenv("LOG_LEVEL", "info").lower(),
+    )
